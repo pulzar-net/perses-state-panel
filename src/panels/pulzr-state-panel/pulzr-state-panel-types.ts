@@ -26,6 +26,17 @@ export interface PulzrStatePanelOptions {
   staleAfter?: number;
   /** Display names by series name. */
   labels?: Record<string, string>;
+  /**
+   * What each series' values mean, by series name, where the series differ:
+   * a device's equipment reasons beside its on/off inputs, in one panel. A
+   * series not named here reads `states` or `bits`.
+   */
+  seriesStates?: Record<string, SeriesMeaning>;
+}
+
+export interface SeriesMeaning {
+  states?: StateName[];
+  bits?: BitName[];
 }
 
 export type PulzrStatePanelProps = PanelProps<PulzrStatePanelOptions, TimeSeriesData>;

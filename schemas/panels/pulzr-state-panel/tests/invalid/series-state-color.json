@@ -1,0 +1,6 @@
+{
+  "kind": "PulzrStatePanel",
+  "spec": {
+    "seriesStates": { "pump": { "states": [{ "value": 1, "label": "On", "color": "green" }] } }
+  }
+}

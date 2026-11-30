@@ -23,6 +23,7 @@ spec:
 - One series is drawn large; several are a panel of lamps, one per series, named by `labels` or the series name, each with its state as a chip and how long it has held. The panel is [@pulzr/ui](https://github.com/pulzar-net/pulzr-ui)'s indicator grid, in the dashboard theme's colors.
 - `states` name values; `true` and `false` match 1 and 0. `bits` reads each value as a bitmask instead.
 - Colors are `success`, `warning`, `error`, `info`, `primary`, `neutral` (the dashboard theme's, so light and dark both read) or hex.
+- `seriesStates` gives a series its own `states` or `bits`, by series name, so one panel holds series whose values mean different things (a device's equipment reasons beside its on/off inputs).
 - `staleAfter` (seconds) greys a value read longer ago than that.
 
 It works with any time series datasource: the current value is each series' last, and "since" is how far back it runs unchanged. The query runs in instant mode, and a datasource that knows more says so in `metadata.latest` (`{value, time, since, sinceAtLeast}` by series name), which the panel prefers. The [Pulzr Net datasource](https://github.com/pulzar-net/perses-pulzr-datasource) does, looking back past the dashboard's range for when a value began. Series labelled `band` are left out.

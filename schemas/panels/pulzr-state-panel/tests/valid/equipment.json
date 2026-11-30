@@ -1,0 +1,10 @@
+{
+  "kind": "PulzrStatePanel",
+  "spec": {
+    "labels": { "heater.why": "Heater", "estop": "HEAT STOP" },
+    "seriesStates": {
+      "heater.why": { "states": [{ "value": 1, "label": "Control loop", "color": "success" }, { "value": 2, "label": "Safety", "color": "error" }] },
+      "estop": { "states": [{ "value": true, "label": "On", "color": "success" }, { "value": false, "label": "Off", "color": "neutral" }] }
+    }
+  }
+}

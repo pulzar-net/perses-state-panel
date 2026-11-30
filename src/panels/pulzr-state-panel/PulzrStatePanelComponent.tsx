@@ -40,12 +40,15 @@ function held(now: Current, at: number): string | undefined {
   return `for ${now.sinceAtLeast ? 'at least ' : ''}${formatDistanceStrict(now.since, at)}`;
 }
 
-function meanings(value: number, spec: PulzrStatePanelOptions): Meaning[] {
-  if (spec.bits?.length) {
-    const flags = flagsOf(value, spec.bits);
+function meanings(value: number, spec: PulzrStatePanelOptions, series?: string): Meaning[] {
+  const own = series === undefined ? undefined : spec.seriesStates?.[series];
+  const bits = own ? own.bits : spec.bits;
+  const states = own ? own.states : spec.states;
+  if (bits?.length) {
+    const flags = flagsOf(value, bits);
     return flags.length ? flags : [{ label: 'None', color: 'success' }];
   }
-  return [stateOf(value, spec.states)];
+  return [stateOf(value, states)];
 }
 
 export function PulzrStatePanelComponent({ queryResults, spec }: PulzrStatePanelProps): ReactElement {
@@ -75,7 +78,7 @@ export function PulzrStatePanelComponent({ queryResults, spec }: PulzrStatePanel
         sx={{ opacity: isStale(now) ? 0.5 : 1 }}
       >
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-          {now.value === null ? null : meanings(now.value, spec).map((m) => <Badge key={m.label} meaning={m} large />)}
+          {now.value === null ? null : meanings(now.value, spec, now.name).map((m) => <Badge key={m.label} meaning={m} large />)}
         </Stack>
         <Typography variant="body2" color="text.secondary">
           {held(now, at)}
@@ -91,7 +94,7 @@ export function PulzrStatePanelComponent({ queryResults, spec }: PulzrStatePanel
       <IndicatorGrid
         items={rows.map((now) => ({
           label: spec.labels?.[now.name] ?? now.name,
-          state: now.value === null ? null : meanings(now.value, spec).map((m) => ({ label: m.label, color: m.color })),
+          state: now.value === null ? null : meanings(now.value, spec, now.name).map((m) => ({ label: m.label, color: m.color })),
           meta: held(now, at),
           stale: isStale(now),
         }))}
