@@ -1,6 +1,7 @@
 import { Box, Stack, Typography, useTheme } from '@mui/material';
 import { useTimeRange } from '@perses-dev/plugin-system';
 import { formatDistanceStrict } from 'date-fns';
+import { IndicatorGrid, paletteVars } from '@pulzr/ui';
 import type { ReactElement } from 'react';
 
 import { resolveColor } from './color';
@@ -8,6 +9,7 @@ import type { Current } from './current';
 import { currentOf } from './current';
 import type { Meaning } from './meaning';
 import { flagsOf, stateOf } from './meaning';
+import { hostPalette } from './palette';
 import type { PulzrStatePanelOptions, PulzrStatePanelProps } from './pulzr-state-panel-types';
 
 function Badge({ meaning, large }: { meaning: Meaning; large?: boolean }): ReactElement {
@@ -47,6 +49,7 @@ function meanings(value: number, spec: PulzrStatePanelOptions): Meaning[] {
 }
 
 export function PulzrStatePanelComponent({ queryResults, spec }: PulzrStatePanelProps): ReactElement {
+  const theme = useTheme();
   // The dashboard's now, which moves when it refreshes.
   const at = useTimeRange().absoluteTimeRange.end.getTime();
   const rows = queryResults.flatMap((result) => currentOf(result.data));
@@ -81,19 +84,18 @@ export function PulzrStatePanelComponent({ queryResults, spec }: PulzrStatePanel
     );
   }
 
+  // Several series: a panel of lamps, the indicator grid a device's own page
+  // draws its states with, in the board's colors.
   return (
-    <Stack height="100%" justifyContent="center" spacing={0.75} px={2} sx={{ overflowY: 'auto' }}>
-      {rows.map((now) => (
-        <Stack key={now.name} direction="row" alignItems="center" spacing={1} sx={{ opacity: isStale(now) ? 0.5 : 1 }}>
-          <Typography variant="body2" sx={{ flex: 1, minWidth: 0 }} noWrap>
-            {spec.labels?.[now.name] ?? now.name}
-          </Typography>
-          {now.value === null ? null : meanings(now.value, spec).map((m) => <Badge key={m.label} meaning={m} />)}
-          <Typography variant="caption" color="text.secondary" sx={{ minWidth: 88, textAlign: 'right' }}>
-            {held(now, at)}
-          </Typography>
-        </Stack>
-      ))}
-    </Stack>
+    <Box height="100%" sx={{ overflowY: 'auto' }} style={paletteVars(hostPalette(theme))}>
+      <IndicatorGrid
+        items={rows.map((now) => ({
+          label: spec.labels?.[now.name] ?? now.name,
+          state: now.value === null ? null : meanings(now.value, spec).map((m) => ({ label: m.label, color: m.color })),
+          meta: held(now, at),
+          stale: isStale(now),
+        }))}
+      />
+    </Box>
   );
 }

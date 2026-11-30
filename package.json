@@ -1,6 +1,6 @@
 {
   "name": "@pulzr/perses-state-panel",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "Apache-2.0",
   "type": "module",
   "engines": {
@@ -24,6 +24,7 @@
   "module": "lib/index.js",
   "types": "lib/index.d.ts",
   "dependencies": {
+    "@pulzr/ui": "^0.2.0",
     "react-compiler-runtime": "^1.0.0"
   },
   "devDependencies": {
