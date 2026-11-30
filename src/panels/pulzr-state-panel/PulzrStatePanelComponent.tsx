@@ -1,7 +1,7 @@
 import { Box, Stack, Typography, useTheme } from '@mui/material';
 import { useTimeRange } from '@perses-dev/plugin-system';
 import { formatDistanceStrict } from 'date-fns';
-import { IndicatorGrid, paletteVars, StateTimeline } from '@pulzr/ui';
+import { IndicatorGrid, paletteVars, spanText, StateTimeline } from '@pulzr/ui';
 import type { ReactElement } from 'react';
 
 import { resolveColor } from './color';
@@ -39,6 +39,12 @@ function Badge({ meaning, large }: { meaning: Meaning; large?: boolean }): React
 function held(now: Current, at: number): string | undefined {
   if (now.since === null) return undefined;
   return `for ${now.sinceAtLeast ? 'at least ' : ''}${formatDistanceStrict(now.since, at)}`;
+}
+
+/** A lamp's "5h 50m", or "30d+" when it held through every reading looked at. */
+function heldShort(now: Current, at: number): string | undefined {
+  if (now.since === null) return undefined;
+  return `${spanText(at - now.since)}${now.sinceAtLeast ? '+' : ''}`;
 }
 
 function meanings(value: number, spec: PulzrStatePanelOptions, series?: string): Meaning[] {
@@ -128,11 +134,12 @@ export function PulzrStatePanelComponent({ queryResults, spec }: PulzrStatePanel
       {/* Wide enough for a name, its state and how long it has held: two to a
           row at half a board's width, four across a whole one. */}
       <IndicatorGrid
-        min={300}
+        min={240}
         items={rows.map((now) => ({
           label: spec.labels?.[now.name] ?? now.name,
           state: now.value === null ? null : meanings(now.value, spec, now.name).map((m) => ({ label: m.label, color: m.color })),
-          meta: held(now, at),
+          meta: heldShort(now, at),
+          title: held(now, at),
           stale: isStale(now),
         }))}
       />
