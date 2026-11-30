@@ -91,7 +91,10 @@ export function PulzrStatePanelComponent({ queryResults, spec }: PulzrStatePanel
   // draws its states with, in the board's colors.
   return (
     <Box height="100%" sx={{ overflowY: 'auto' }} style={paletteVars(hostPalette(theme))}>
+      {/* Wide enough for a name, its state and how long it has held: two to a
+          row at half a board's width, four across a whole one. */}
       <IndicatorGrid
+        min={300}
         items={rows.map((now) => ({
           label: spec.labels?.[now.name] ?? now.name,
           state: now.value === null ? null : meanings(now.value, spec, now.name).map((m) => ({ label: m.label, color: m.color })),
