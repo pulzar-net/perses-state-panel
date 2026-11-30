@@ -95,6 +95,16 @@ export function PulzrStatePanelSettingsEditor({
       <OptionsEditorColumn>
         <OptionsEditorGroup title="Display">
           <TextField
+            select
+            size="small"
+            label="Draw as"
+            value={value.display ?? 'lamps'}
+            onChange={(e) => onChange({ ...value, display: e.target.value === 'timeline' ? 'timeline' : undefined })}
+          >
+            <MenuItem value="lamps">Lamps: the state now</MenuItem>
+            <MenuItem value="timeline">Timeline: states over the range</MenuItem>
+          </TextField>
+          <TextField
             size="small"
             type="number"
             label="Stale after (seconds)"

@@ -1,0 +1,1 @@
+{ "kind": "PulzrStatePanel", "spec": { "display": "timeline", "labels": { "park_status": "Park Status" }, "seriesStates": { "park_status": { "states": [{ "value": 0, "label": "Free", "color": "success" }, { "value": 1, "label": "Occupied", "color": "info" }] } } } }

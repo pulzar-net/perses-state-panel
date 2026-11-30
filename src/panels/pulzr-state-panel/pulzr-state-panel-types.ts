@@ -19,6 +19,12 @@ export interface BitName {
 }
 
 export interface PulzrStatePanelOptions {
+  /**
+   * `lamps` (the default): each series' state now and since when. `timeline`:
+   * each series' states over the dashboard's range, a lane per series with
+   * how long each state held, from a range query (the last value a bucket).
+   */
+  display?: 'lamps' | 'timeline';
   states?: StateName[];
   /** Read each value as a bitmask and show the flags that are set, instead of `states`. */
   bits?: BitName[];

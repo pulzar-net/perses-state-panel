@@ -21,6 +21,7 @@ import (
 
 kind: "PulzrStatePanel"
 spec: close({
+	display?: "lamps" | "timeline"
 	states?: [...#state]
 	bits?: [...#bit]
 	staleAfter?: number & >0

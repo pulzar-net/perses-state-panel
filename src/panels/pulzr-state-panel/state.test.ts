@@ -2,6 +2,7 @@ import type { TimeSeries } from '@perses-dev/spec';
 
 import { currentOf, fromSeries } from './current';
 import { flagsOf, stateOf } from './meaning';
+import { spansOf } from './spans';
 
 const series = (values: Array<[number, number | null]>): TimeSeries => ({ name: 'mode', values });
 
@@ -86,5 +87,30 @@ describe('meanings', () => {
     ];
     expect(flagsOf(9, bits).map((f) => f.label)).toEqual(['Door', 'Fault']);
     expect(flagsOf(0, bits)).toEqual([]);
+  });
+});
+
+describe('spansOf', () => {
+  it('joins buckets of one value, runs the last one a step and leaves gaps uncovered', () => {
+    expect(
+      spansOf(
+        series([
+          [0, 0],
+          [10, 0],
+          [20, 1],
+          [30, null],
+          [40, 0],
+        ]),
+        100,
+      ),
+    ).toEqual([
+      { start: 0, end: 20, value: 0 },
+      { start: 20, end: 30, value: 1 },
+      { start: 40, end: 50, value: 0 },
+    ]);
+  });
+
+  it('ends the last bucket at the range end', () => {
+    expect(spansOf(series([[0, 1], [10, 1]]), 15)).toEqual([{ start: 0, end: 15, value: 1 }]);
   });
 });

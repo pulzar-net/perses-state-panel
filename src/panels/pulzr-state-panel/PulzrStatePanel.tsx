@@ -8,7 +8,8 @@ export const PulzrStatePanel: PanelPlugin<PulzrStatePanelOptions, PulzrStatePane
   PanelComponent: PulzrStatePanelComponent,
   panelOptionsEditorComponents: [{ label: 'States', content: PulzrStatePanelSettingsEditor }],
   supportedQueryTypes: ['TimeSeriesQuery'],
-  // Instant: a datasource that can tell when a value began does so.
-  queryOptions: { mode: 'instant' },
+  // Instant for lamps: a datasource that can tell when a value began does so.
+  // A timeline draws the range.
+  queryOptions: (spec) => ({ mode: spec.display === 'timeline' ? 'range' : 'instant' }),
   createInitialOptions: () => ({}),
 };

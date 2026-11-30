@@ -1,7 +1,7 @@
 import { Box, Stack, Typography, useTheme } from '@mui/material';
 import { useTimeRange } from '@perses-dev/plugin-system';
 import { formatDistanceStrict } from 'date-fns';
-import { IndicatorGrid, paletteVars } from '@pulzr/ui';
+import { IndicatorGrid, paletteVars, StateTimeline } from '@pulzr/ui';
 import type { ReactElement } from 'react';
 
 import { resolveColor } from './color';
@@ -10,6 +10,7 @@ import { currentOf } from './current';
 import type { Meaning } from './meaning';
 import { flagsOf, stateOf } from './meaning';
 import { hostPalette } from './palette';
+import { spansOf } from './spans';
 import type { PulzrStatePanelOptions, PulzrStatePanelProps } from './pulzr-state-panel-types';
 
 function Badge({ meaning, large }: { meaning: Meaning; large?: boolean }): ReactElement {
@@ -54,7 +55,40 @@ function meanings(value: number, spec: PulzrStatePanelOptions, series?: string):
 export function PulzrStatePanelComponent({ queryResults, spec }: PulzrStatePanelProps): ReactElement {
   const theme = useTheme();
   // The dashboard's now, which moves when it refreshes.
-  const at = useTimeRange().absoluteTimeRange.end.getTime();
+  const range = useTimeRange().absoluteTimeRange;
+  const at = range.end.getTime();
+
+  if (spec.display === 'timeline') {
+    const series = queryResults.flatMap((result) => result.data.series.filter((s) => !s.labels?.band));
+    if (series.length === 0) {
+      return (
+        <Stack height="100%" alignItems="center" justifyContent="center">
+          <Typography color="text.secondary">No data</Typography>
+        </Stack>
+      );
+    }
+    return (
+      <Box height="100%" px={2} py={1} sx={{ overflowY: 'auto' }} style={paletteVars(hostPalette(theme))}>
+        <StateTimeline
+          from={range.start.getTime()}
+          to={at}
+          lanes={series.map((s) => ({
+            label: spec.labels?.[s.name] ?? s.name,
+            spans: spansOf(s, at).map((span) => {
+              const named = meanings(span.value, spec, s.name);
+              return {
+                start: span.start,
+                end: span.end,
+                label: named.map((m) => m.label).join(', '),
+                color: named[0]?.color,
+              };
+            }),
+          }))}
+        />
+      </Box>
+    );
+  }
+
   const rows = queryResults.flatMap((result) => currentOf(result.data));
   const isStale = (now: Current): boolean => spec.staleAfter !== undefined && at - now.time > spec.staleAfter * 1000;
 

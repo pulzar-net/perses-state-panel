@@ -25,6 +25,7 @@ spec:
 - Colors are `success`, `warning`, `error`, `info`, `primary`, `neutral` (the dashboard theme's, so light and dark both read) or hex.
 - `seriesStates` gives a series its own `states` or `bits`, by series name, so one panel holds series whose values mean different things (a device's equipment reasons beside its on/off inputs).
 - `staleAfter` (seconds) greys a value read longer ago than that.
+- `display: timeline` draws each series' states over the dashboard's range instead: a lane per series, each stretch in its state's color, with how long each state held in all under it. Where a series has no value the lane is hatched and counted as time nothing was reported, so a quiet device is not read as a state. Ask the datasource for the last value in each bucket, carried forward for as long as a value holds (with the Pulzr Net datasource, `aggregate: last`, `carryForward: true` and `holdFor`).
 
 It works with any time series datasource: the current value is each series' last, and "since" is how far back it runs unchanged. The query runs in instant mode, and a datasource that knows more says so in `metadata.latest` (`{value, time, since, sinceAtLeast}` by series name), which the panel prefers. The [Pulzr Net datasource](https://github.com/pulzar-net/perses-pulzr-datasource) does, looking back past the dashboard's range for when a value began. Series labelled `band` are left out.
 
