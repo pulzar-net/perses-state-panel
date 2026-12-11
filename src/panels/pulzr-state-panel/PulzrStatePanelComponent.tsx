@@ -58,6 +58,20 @@ function meanings(value: number, spec: PulzrStatePanelOptions, series?: string):
   return [stateOf(value, states)];
 }
 
+/**
+ * The lamps share the panel's height. IndicatorGrid's rows are 34px, a
+ * device page's; a panel a few pixels shorter than its rows became a scroll
+ * box of its own, which takes a wheel or a swipe that starts on it and leaves
+ * the board where it was. Here the rows give up height down to 24px before
+ * anything scrolls, and keep 34px when there is room. Only a list that does
+ * not fit even then scrolls.
+ */
+const FIT = {
+  overflowY: 'auto',
+  '& > div': { height: '100%', overflow: 'visible', alignContent: 'start', gridAutoRows: 'minmax(24px, 34px)' },
+  '& > div > div': { height: 'auto' },
+} as const;
+
 export function PulzrStatePanelComponent({ queryResults, spec }: PulzrStatePanelProps): ReactElement {
   const theme = useTheme();
   // The dashboard's now, which moves when it refreshes.
@@ -130,7 +144,7 @@ export function PulzrStatePanelComponent({ queryResults, spec }: PulzrStatePanel
   // Several series: a panel of lamps, the indicator grid a device's own page
   // draws its states with, in the board's colors.
   return (
-    <Box height="100%" sx={{ overflowY: 'auto' }} style={paletteVars(hostPalette(theme))}>
+    <Box height="100%" sx={FIT} style={paletteVars(hostPalette(theme))}>
       {/* Wide enough for a name, its state and how long it has held: two to a
           row at half a board's width, four across a whole one. */}
       <IndicatorGrid
